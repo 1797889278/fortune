@@ -1,1 +1,215 @@
-
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>玄机阁·AI命理</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#0a0a1a;color:#e8e0f0;min-height:100vh}
+.hero{padding:35px 16px 25px;text-align:center;background:linear-gradient(135deg,#1a0a2e,#16213e,#0a0a1a)}
+.hero h1{font-size:2em;background:linear-gradient(90deg,#f7971e,#ffd200,#f7971e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+.hero p{color:#a99bc7;margin-top:6px;font-size:.95em}
+.hero .badge{display:inline-block;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.25);padding:3px 14px;border-radius:16px;font-size:.75em;color:#ffd200;margin-top:8px}
+.services{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:16px;margin:-18px 12px 0;position:relative;z-index:2}
+.service-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;position:relative}
+.service-card:active{transform:scale(.95)}
+.service-card .icon{font-size:1.8em;margin-bottom:6px}
+.service-card .name{font-size:.9em;font-weight:600;color:#e8e0f0}
+.service-card .price{font-size:1.1em;font-weight:700;color:#ffd200;margin-top:4px}
+.service-card.active{background:linear-gradient(135deg,rgba(102,126,234,.25),rgba(118,75,162,.25));border-color:rgba(102,126,234,.4)}
+.service-card .hot-tag{position:absolute;top:6px;right:-22px;background:#ff4757;color:#fff;font-size:.55em;padding:2px 22px;transform:rotate(45deg);font-weight:600}
+.panel-container{padding:0 12px 20px}
+.panel{display:none;background:rgba(255,255,255,.04);border-radius:18px;padding:20px 16px;border:1px solid rgba(255,255,255,.06)}
+.panel.active{display:block}
+.panel h2{font-size:1.1em;color:#ffd200;margin-bottom:14px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:.82em;color:#b8addb;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;padding:11px 13px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:11px;color:#fff;font-size:.95em;outline:none;-webkit-appearance:none}
+.form-group select option{background:#1a1a2e}
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,#667eea,#764ba2);border:none;border-radius:13px;color:#fff;font-size:1.05em;font-weight:700;cursor:pointer;box-shadow:0 6px 25px rgba(102,126,234,.35)}
+.btn-primary:active{transform:scale(.97)}
+.result-box{margin-top:16px;padding:16px;background:rgba(0,0,0,.3);border-radius:14px;border-left:4px solid #667eea;display:none}
+.result-box.show{display:block}
+.result-box h3{color:#ffd200;font-size:1em;margin-bottom:12px}
+.pillar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.pillar-item{text-align:center;background:rgba(102,126,234,.12);border-radius:10px;padding:12px 6px}
+.pillar-item .label{font-size:.7em;color:#a99bc7;margin-bottom:3px}
+.pillar-item .value{font-size:1.3em;font-weight:700;color:#ffd200;letter-spacing:2px}
+.lot-display{background:rgba(255,215,0,.06);border-radius:14px;padding:20px;text-align:center;border:1px solid rgba(255,215,0,.12)}
+.lot-display .lot-type{font-size:1.4em;font-weight:800}
+.lot-display .lot-title{font-size:1.05em;margin:6px 0;color:#e8e0f0}
+.lot-display .lot-poem{line-height:1.9;color:#c8bde0;margin:12px 0;font-style:italic;font-size:.95em}
+.lot-display .lot-explain{color:#a99bc7;font-size:.9em}
+.planet-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.planet-item{background:rgba(255,255,255,.03);border-radius:9px;padding:8px;text-align:center}
+.planet-item .p-name{font-weight:600;color:#ffd200;font-size:.9em}
+.planet-item .p-detail{color:#a99bc7;font-size:.75em;margin-top:2px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;justify-content:center;align-items:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal-box{background:#1a1a2e;border-radius:22px;padding:26px 20px;width:100%;max-width:360px;border:1px solid rgba(255,255,255,.1)}
+.modal-box h3{text-align:center;color:#ffd200;font-size:1.1em}
+.modal-box .amount-display{text-align:center;font-size:2.2em;font-weight:800;color:#fff;margin:8px 0 16px}
+.modal-box .amount-display small{font-size:.4em;color:#a99bc7}
+.pay-channels{display:flex;gap:8px;margin-bottom:16px}
+.pay-channel{flex:1;padding:10px 6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:11px;text-align:center;cursor:pointer}
+.pay-channel.active{background:rgba(102,126,234,.2);border-color:#667eea}
+.pay-channel .pay-icon{font-size:1.3em}
+.pay-channel .pay-name{font-size:.7em;color:#b8addb;margin-top:3px}
+.qr-placeholder{background:#fff;border-radius:11px;padding:16px;text-align:center;margin:10px 0}
+.qr-placeholder img.qr-code{width:180px;height:180px;object-fit:contain;border-radius:6px}
+.qr-placeholder p{color:#666;font-size:.8em;margin-top:6px}
+.modal-close{width:100%;padding:11px;background:rgba(255,255,255,.08);border:none;border-radius:11px;color:#a99bc7;font-size:.95em;cursor:pointer;margin-top:10px}
+.footer-actions{display:flex;gap:10px;padding:12px;justify-content:center}
+.footer-actions .action-btn{padding:6px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;color:#a99bc7;font-size:.8em;cursor:pointer}
+footer{text-align:center;padding:16px;color:#4a3f6a;font-size:.7em;line-height:1.7}
+@media(max-width:480px){
+.services{gap:6px;padding:12px}
+.service-card{padding:12px 6px}
+.service-card .icon{font-size:1.4em}
+.service-card .name{font-size:.8em}
+.service-card .price{font-size:.95em}
+.form-row{grid-template-columns:1fr 1fr}
+.pillar-grid{grid-template-columns:repeat(2,1fr)}
+.planet-grid{grid-template-columns:1fr}
+.hero h1{font-size:1.5em}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+<h1>🔮 玄机阁</h1>
+<p>AI 智能命理 · 传承国学经典</p>
+<div class="badge">✨ 已有 128,736 人使用</div>
+</div>
+<div class="services">
+<div class="service-card active" onclick="selectService('bazi')">
+<div class="icon">📜</div><div class="name">八字排盘</div><div class="price">¥29.9</div>
+</div>
+<div class="service-card" onclick="selectService('astrolabe')">
+<div class="icon">🌌</div><div class="name">星盘解析</div><div class="price">¥49.9</div>
+</div>
+<div class="service-card" onclick="selectService('lot')">
+<div class="icon">🎋</div><div class="name">灵签占卜</div><div class="price">¥9.9</div><div class="hot-tag">🔥</div>
+</div>
+</div>
+<div class="panel-container">
+<div id="panel-bazi" class="panel active">
+<h2>📜 八字排盘</h2>
+<div class="form-row">
+<div class="form-group"><label>年</label><input type="number" id="bazi-year" value="1990" min="1900" max="2100"></div>
+<div class="form-group"><label>月</label><input type="number" id="bazi-month" value="6" min="1" max="12"></div>
+<div class="form-group"><label>日</label><input type="number" id="bazi-day" value="15" min="1" max="31"></div>
+</div>
+<div class="form-row-2">
+<div class="form-group"><label>时辰</label><select id="bazi-hour"><option value="0">子(23-1)</option><option value="1">丑(1-3)</option><option value="2">寅(3-5)</option><option value="3">卯(5-7)</option><option value="4" selected>辰(7-9)</option><option value="5">巳(9-11)</option><option value="6">午(11-13)</option><option value="7">未(13-15)</option><option value="8">申(15-17)</option><option value="9">酉(17-19)</option><option value="10">戌(19-21)</option><option value="11">亥(21-23)</option></select></div>
+<div class="form-group"><label>性别</label><select id="bazi-gender"><option value="1">男</option><option value="0">女</option></select></div>
+</div>
+<button class="btn-primary" onclick="handlePay('bazi')">🔮 立即测算 ¥29.90</button>
+<div id="bazi-result" class="result-box"></div>
+</div>
+<div id="panel-astrolabe" class="panel">
+<h2>🌌 星盘解析</h2>
+<div class="form-group"><label>出生时间</label><input type="datetime-local" id="astro-datetime" value="1990-06-15T08:00"></div>
+<div class="form-row-2">
+<div class="form-group"><label>纬度</label><input type="number" id="astro-lat" value="39.9042" step="0.0001"></div>
+<div class="form-group"><label>经度</label><input type="number" id="astro-lng" value="116.4074" step="0.0001"></div>
+</div>
+<div class="form-group"><label>性别</label><select id="astro-gender"><option value="1">男</option><option value="0">女</option></select></div>
+<button class="btn-primary" onclick="handlePay('astrolabe')">🌌 生成星盘 ¥49.90</button>
+<div id="astrolabe-result" class="result-box"></div>
+</div>
+<div id="panel-lot" class="panel">
+<h2>🎋 灵签占卜</h2>
+<div class="form-group"><label>🙏 心中所求</label><input type="text" id="lot-question" placeholder="如：今年财运？"></div>
+<button class="btn-primary" onclick="handlePay('lot')">🎲 诚心抽签 ¥9.90</button>
+<div id="lot-result" class="result-box"></div>
+</div>
+</div>
+<div class="footer-actions">
+<div class="action-btn" onclick="sharePage()">📤 分享</div>
+<div class="action-btn" onclick="window.location.href='https://www.douyin.com'">🎵 抖音</div>
+<div class="action-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ 顶部</div>
+</div>
+<footer>⚠️ 仅供娱乐参考 · 命运掌握在自己手中<br>客服微信: your_wechat_id</footer>
+<div class="modal-overlay" id="payModal">
+<div class="modal-box">
+<h3>🔮 确认支付</h3>
+<div class="amount-display" id="payAmount">¥29.90 <small>元</small></div>
+<div class="pay-channels">
+<div class="pay-channel active" onclick="selectChannel(this,'wx')"><div class="pay-icon">💚</div><div class="pay-name">微信</div></div>
+<div class="pay-channel" onclick="selectChannel(this,'ali')"><div class="pay-icon">💙</div><div class="pay-name">支付宝</div></div>
+<div class="pay-channel" onclick="selectChannel(this,'bank')"><div class="pay-icon">🏦</div><div class="pay-name">银行卡</div></div>
+</div>
+<div class="qr-placeholder" id="qrArea">
+<img id="qrImage" src="wechat_qr.jpg" alt="收款码" class="qr-code" onerror="this.style.display='none';document.getElementById('qrFallback').style.display='block'">
+<div id="qrFallback" style="display:none;padding:20px 0;"><div style="font-size:3em;">📱</div><p style="color:#666;margin-top:8px;">加客服微信: <strong>your_wechat_id</strong></p></div>
+<p id="qrHint">💚 微信扫码支付</p>
+</div>
+<button class="modal-close" onclick="closePayModal()">✅ 我已支付，查看结果</button>
+</div>
+</div>
+<script>
+const TG=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'],DZ=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const SX=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+const GWX={'甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水'};
+const ZWX={'子':'水','丑':'土','寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土','申':'金','酉':'金','戌':'土','亥':'水'};
+function gMGS(y){return[2,4,6,8,0,2,4,6,8,0][y]}
+function gHGS(d){return[2,4,6,8,0,2,4,6,8,0][d]}
+function gDGZ(y,m,d){const b=new Date(1900,0,1),t=new Date(y,m-1,d),df=Math.round((t-b)/864e5);return{gan:TG[(df%10+10)%10],zhi:DZ[(df+10)%12+12%12],ganIdx:(df%10+10)%10,zhiIdx:(df+10)%12+12%12,pillar:TG[(df%10+10)%10]+DZ[(df+10)%12+12%12]}}
+function gHP(dg,h){const zm=[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11],zi=zm[h]||4,s=gHGS(dg),gi=(s+zi)%10;return{gan:TG[gi],zhi:DZ[zi],pillar:TG[gi]+DZ[zi]}}
+function calcBazi(){
+const y=parseInt(document.getElementById('bazi-year').value),m=parseInt(document.getElementById('bazi-month').value),d=parseInt(document.getElementById('bazi-day').value),hi=parseInt(document.getElementById('bazi-hour').value),g=parseInt(document.getElementById('bazi-gender').value);
+const ygi=(y-4)%10,yzi=(y-4)%12,yp=TG[ygi]+DZ[yzi],sx=SX[yzi];
+const mgs=gMGS(ygi),mgi=(mgs+m-1)%10,mzi=(m+1)%12,mp=TG[mgi]+DZ[(mzi+12)%12];
+const di=gDGZ(y,m,d),hm={0:23,1:1,2:3,3:5,4:7,5:9,6:11,7:13,8:15,9:17,10:19,11:21},hi2=gHP(di.ganIdx,hm[hi]||7);
+const el={'木':0,'火':0,'土':0,'金':0,'水':0};
+[yp[0],mp[0],di.pillar[0],hi2.pillar[0]].forEach(g=>{const w=GWX[g];if(w)el[w]+=25});
+[yp[1],mp[1],di.pillar[1],hi2.pillar[1]].forEach(z=>{const w=ZWX[z];if(w)el[w]+=10});
+let min=Infinity,max=-Infinity,ys='',xs='';
+for(const[k,v]of Object.entries(el)){if(v<min){min=v;ys=k}if(v>max){max=v;xs=k}}
+const dm=di.pillar[0],gt=g?'男':'女';
+const e=document.getElementById('bazi-result');
+e.innerHTML=`<h3>📜 您的八字</h3><div class="pillar-grid"><div class="pillar-item"><div class="label">年</div><div class="value">${yp}</div></div><div class="pillar-item"><div class="label">月</div><div class="value">${mp}</div></div><div class="pillar-item"><div class="label">日</div><div class="value">${di.pillar}</div></div><div class="pillar-item"><div class="label">时</div><div class="value">${hi2.pillar}</div></div></div><div style="line-height:2;margin:12px 0;"><p>🐉${sx} ☀️${dm} ⚤${gt}</p><p>🔮${Object.entries(el).map(([k,v])=>'<span style="background:rgba(102,126,234,.15);padding:2px 10px;border-radius:10px;margin:2px;font-size:.85em">'+k+v+'分</span>').join('')}</p><p>✅喜神<strong style="color:#ffd200">${xs}</strong> ⚠️用神<strong style="color:#ffd200">${ys}</strong></p></div><div style="background:rgba(255,215,0,.05);border-radius:12px;padding:14px;border-left:3px solid #ffd200"><strong>🧾总评：</strong>您是<strong>${dm}</strong>日主，五行${Object.entries(el).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+v+'分').join('、')}。用神为<strong style="color:#ffd200">${ys}</strong>，宜补${ys}。</div><div style="margin-top:10px;text-align:center"><span style="background:rgba(255,255,255,.05);padding:6px 14px;border-radius:16px;font-size:.8em;color:#b8addb;cursor:pointer" onclick="sharePage()">📤 分享</span></div>`;
+e.classList.add('show');
+}
+function calcAstrolabe(){
+const c=['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'];
+const p=['太阳','月亮','水星','金星','火星','木星','土星','天王星','海王星','冥王星'];
+const dt=document.getElementById('astro-datetime').value,date=new Date(dt),doy=Math.floor((date-new Date(date.getFullYear(),0,0))/864e5),bi=Math.floor(doy/30)%12;
+const pd=p.map((n,i)=>{const idx=(bi+i*3)%12;return{name:n,constellation:c[idx],degree:Math.floor(Math.random()*30)}});
+const ss=pd[0].constellation,ms=pd[1].constellation;
+const el=document.getElementById('astrolabe-result');
+el.innerHTML=`<h3>🌌 您的星盘</h3><p style="margin-bottom:10px"><strong>☀️太阳：</strong>${ss} <strong>🌙月亮：</strong>${ms}</p><h4 style="color:#b8addb;font-size:.85em;margin:10px 0 6px">🪐 行星</h4><div class="planet-grid">${pd.map(p=>'<div class="planet-item"><div class="p-name">'+p.name+'</div><div class="p-detail">'+p.constellation+' '+p.degree+'°</div></div>').join('')}</div><div style="margin-top:12px;background:rgba(255,215,0,.05);border-radius:12px;padding:14px;border-left:3px solid #ffd200"><strong>🧾解读：</strong>太阳${ss}赋予${ss}特质，月亮${ms}影响情感。行星显示创造力与行动力结合。</div>`;
+el.classList.add('show');
+}
+const LOTS=[
+{no:1,type:'上上',title:'姜公封相',poem:'丹墀对策三千字，金榜题名五色春。圣上垂衣开日月，堂前依旧拜明君。',exp:'上上大吉，诸事顺遂。'},
+{no:2,type:'中吉',title:'苏秦不第',poem:'忽然一信向天飞，泰山高峰横碧云。高峰顶上神仙府，最是清高胜俗尘。',exp:'中吉，先难后易。'},
+{no:3,type:'下下',title:'霸王被困',poem:'路险又艰行，云深日不明。前程多阻碍，何处觅归程。',exp:'下下，宜守不宜攻。'},
+{no:4,type:'上吉',title:'文王访贤',poem:'大将于才志气高，胸藏万卷展英豪。一朝得遇明君用，万里江山不辞劳。',exp:'上吉，谋事可成。'},
+{no:5,type:'中平',title:'刘备招亲',poem:'万事不由人计较，一生都有命安排。莫道前程多险阻，平平稳稳自然来。',exp:'中平，顺其自然。'},
+{no:6,type:'上上',title:'舜耕历山',poem:'辛勤耕稼历山边，孝感天心自得贤。一旦飞龙在天上，九州四海沐恩全。',exp:'上上，勤劳致富。'},
+{no:7,type:'中吉',title:'孙膑下山',poem:'山高水险路不平，铁杵磨针用功深。待到功成圆满日，自然名扬天下闻。',exp:'中吉，刻苦有成。'},
+{no:8,type:'上吉',title:'孟母三迁',poem:'昔为慈母择邻处，三迁而后得安居。教子有方成大器，芳名千古世间书。',exp:'上吉，环境改变命运。'},
+{no:9,type:'中平',title:'塞翁失马',poem:'福兮祸所倚，祸兮福所伏。塞翁得失事，何必问荣枯。',exp:'中平，顺其自然。'},
+{no:10,type:'上上',title:'太公钓鱼',poem:'渭水溪头一钓竿，清风明月两相关。直钩钓得文王至，从此功名满世间。',exp:'上上，耐心待贵人。'}
+];
+function drawLot(){
+const q=document.getElementById('lot-question').value||'未留问题',idx=Math.floor(Math.random()*LOTS.length),lot=LOTS[idx];
+const el=document.getElementById('lot-result'),tc=lot.type==='上上'?'#ff6b6b':lot.type==='上吉'?'#ffa502':lot.type==='中吉'?'#2ed573':lot.type==='中平'?'#a4b0be':'#747d8c';
+el.innerHTML=`<div class="lot-display"><div class="lot-type" style="color:${tc}">${lot.type}·${lot.no}签</div><div class="lot-title">📜${lot.title}</div><div class="lot-poem">${lot.poem.replace(/。/g,'。<br>')}</div><div class="lot-explain"><strong>📖</strong>${lot.exp}</div><div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);color:#a99bc7;font-size:.82em">🙏${q}</div></div>`;
+el.classList.add('show');
+}
+let curSvc='bazi',curPrice=29.9;
+function selectService(s){curSvc=s;document.querySelectorAll('.service-card').forEach(c=>c.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelector(\`.service-card[data-service="\${s}"]\`).classList.add('active');document.getElementById('panel-'+s).classList.add('active')}
+function handlePay(s){const p={bazi:29.9,astrolabe:49.9,lot:9.9};curPrice=p[s];curSvc=s;document.getElementById('payAmount').innerHTML='¥'+curPrice.toFixed(2)+' <small>元</small>';document.getElementById('payModal').classList.add('show')}
+function selectChannel(el,c){document.querySelectorAll('.pay-channel').forEach(c=>c.classList.remove('active'));el.classList.add('active');const h={wx:'💚微信扫码',ali:'💙支付宝扫码',bank:'🏦银行卡'},qs={wx:'wechat_qr.jpg',ali:'alipay_qr.jpg',bank:'bank_qr.jpg'};document.getElementById('qrImage').src=qs[c];document.getElementById('qrHint').textContent=h[c]}
+function closePayModal(){document.getElementById('payModal').classList.remove('show');setTimeout(()=>{if(curSvc==='bazi')calcBazi();else if(curSvc==='astrolabe')calcAstrolabe();else if(curSvc==='lot')drawLot()},300)}
+function sharePage(){if(navigator.share){navigator.share({title:'玄机阁·AI命理',text:'测八字看星盘抽灵签！',url:window.location.href}).catch(()=>{})}else{const i=document.createElement('input');i.value=window.location.href;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);alert('链接已复制！')}}
+document.getElementById('payModal').addEventListener('click',function(e){if(e.target===this)closePayModal()});
+</script>
+</body>
+                                          </html>
